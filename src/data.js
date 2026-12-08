@@ -1,0 +1,36 @@
+import { pool } from './config/db.js';
+
+function toAlbum(row) {
+    return {
+        id: row.id,
+        title: row.title,
+        artist: row.artist,
+        releaseYear: row.release_year,
+        price: Number(row.price),
+        stock: row.stock,
+        genreId: row.genre_id,
+        genreName: row.genre_name,
+    };
+}
+
+export async function listAlbums(filters) {
+    let sql = `
+    SELECT
+      a.id, a.title, a.artist, a.release_year, a.price, a.stock,
+      g.id AS genre_id, g.name AS genre_name
+    FROM albums a
+    INNER JOIN genres g ON g.id = a.genre_id
+    WHERE 1=1
+  `;
+    const params = [];
+
+    if (filters.genreId) {
+        sql += ' AND a.genre_id = ?';
+        params.push(filters.genreId);
+    }
+
+    sql += ' ORDER BY a.title';
+
+    const [rows] = await pool.query(sql, params);
+    return rows.map(toAlbum);
+}
