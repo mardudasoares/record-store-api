@@ -1,5 +1,5 @@
 import * as genreModel from '../models/genre-model.js';
-import { sendJson, sendError } from '../utils/http.js';
+import { sendJson, sendError, readJsonBody } from '../utils/http.js';
 
 function parseId(value) {
     const id = Number(value);
@@ -25,4 +25,21 @@ export async function show({ response, params }) {
     }
 
     return sendJson(response, 200, genre);
+}
+
+export async function create({ request, response }) {
+    const data = await readJsonBody(request);
+
+    if (data === null) {
+        return sendError(response, 400, 'Invalid JSON body');
+    }
+
+    if (typeof data.name !== 'string' || !data.name.trim()) {
+        return sendError(response, 400, 'Field name is required');
+    }
+
+    const genre = await genreModel.create({ name: data.name.trim() });
+
+    response.setHeader('Location', `/genres/${genre.id}`);
+    return sendJson(response, 201, genre);
 }
