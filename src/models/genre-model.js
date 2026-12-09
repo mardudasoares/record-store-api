@@ -18,3 +18,8 @@ export async function create({ name }) {
     const [result] = await pool.query('INSERT INTO genres (name) VALUES (?)', [name]);
     return findById(result.insertId);
 }
+
+export async function update(id, { name }) {
+    const [result] = await pool.query('UPDATE genres SET name = ? WHERE id = ?', [name, id]);
+    return result.affectedRows > 0;
+}

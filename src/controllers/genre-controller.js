@@ -43,3 +43,31 @@ export async function create({ request, response }) {
     response.setHeader('Location', `/genres/${genre.id}`);
     return sendJson(response, 201, genre);
 }
+
+export async function update({ request, response, params }) {
+    const id = parseId(params.id);
+
+    if (!id) {
+        return sendError(response, 400, 'Id must be a positive integer');
+    }
+
+    const data = await readJsonBody(request);
+
+    if (data === null) {
+        return sendError(response, 400, 'Invalid JSON body');
+    }
+
+
+    if (typeof data.name !== 'string' || !data.name.trim()) {
+        return sendError(response, 400, 'Field name is required');
+    }
+
+    const updated = await genreModel.update(id, { name: data.name.trim() });
+
+    if (!updated) {
+        return sendError(response, 404, 'Genre not found');
+    }
+
+    const genre = await genreModel.findById(id);
+    return sendJson(response, 200, genre);
+}
