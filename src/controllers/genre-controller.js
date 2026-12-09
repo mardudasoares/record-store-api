@@ -1,5 +1,6 @@
 import * as genreModel from '../models/genre-model.js';
 import { sendJson, sendError, sendNoContent, readJsonBody } from '../utils/http.js';
+import { validateGenre } from '../validators/genre-validator.js';
 
 
 function parseId(value) {
@@ -35,11 +36,13 @@ export async function create({ request, response }) {
         return sendError(response, 400, 'Invalid JSON body');
     }
 
-    if (typeof data.name !== 'string' || !data.name.trim()) {
-        return sendError(response, 400, 'Field name is required');
+    const { error, value } = validateGenre(data);
+
+    if (error) {
+        return sendError(response, 400, error);
     }
 
-    const genre = await genreModel.create({ name: data.name.trim() });
+    const genre = await genreModel.create(value);
 
     response.setHeader('Location', `/genres/${genre.id}`);
     return sendJson(response, 201, genre);
@@ -58,12 +61,13 @@ export async function update({ request, response, params }) {
         return sendError(response, 400, 'Invalid JSON body');
     }
 
+    const { error, value } = validateGenre(data);
 
-    if (typeof data.name !== 'string' || !data.name.trim()) {
-        return sendError(response, 400, 'Field name is required');
+    if (error) {
+        return sendError(response, 400, error);
     }
 
-    const updated = await genreModel.update(id, { name: data.name.trim() });
+    const updated = await genreModel.update(id, value);
 
     if (!updated) {
         return sendError(response, 404, 'Genre not found');
