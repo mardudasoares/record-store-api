@@ -1,4 +1,4 @@
-import { pool } from './config/db.js';
+import { pool } from '../config/db.js';
 
 function toAlbum(row) {
     return {
@@ -13,7 +13,7 @@ function toAlbum(row) {
     };
 }
 
-export async function listAlbums(filters) {
+export async function findAll(filters) {
     let sql = `
     SELECT
       a.id, a.title, a.artist, a.release_year, a.price, a.stock,
