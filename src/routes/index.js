@@ -29,17 +29,27 @@ function matchPath(pattern, path) {
 export async function router(request, response) {
     const url = new URL(request.url, `http://${request.headers.host}`);
 
+    const allowedMethods = [];
+
     try {
         for (const route of routes) {
-            if (route.method !== request.method) {
+            const params = matchPath(route.path, url.pathname);
+
+            if (!params) {
                 continue;
             }
 
-            const params = matchPath(route.path, url.pathname);
-
-            if (params) {
-                return await route.handler({ request, response, params, query: url.searchParams });
+            if (route.method !== request.method) {
+                allowedMethods.push(route.method);
+                continue;
             }
+
+            return await route.handler({ request, response, params, query: url.searchParams });
+        }
+
+        if (allowedMethods.length > 0) {
+            response.setHeader('Allow', allowedMethods.join(', '));
+            return sendError(response, 405, 'Method not allowed');
         }
 
         return sendError(response, 404, 'Route not found');
