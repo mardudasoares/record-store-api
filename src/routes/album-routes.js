@@ -1,0 +1,5 @@
+import * as albumController from '../controllers/album-controller.js';
+
+export const albumRoutes = [
+    { method: 'GET', path: '/albums', handler: albumController.list },
+];

@@ -1,0 +1,6 @@
+import * as genreController from '../controllers/genre-controller.js';
+
+export const genreRoutes = [
+    { method: 'GET', path: '/genres', handler: genreController.list },
+    { method: 'GET', path: '/genres/:id', handler: genreController.show },
+];

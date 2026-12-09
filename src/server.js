@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import http from 'http';
-import { route } from './routes.js';
+import { router } from './routes/index.js';
 
-const server = http.createServer(route);
+const server = http.createServer(router);
 const port = process.env.PORT || 3000;
 
 server.listen(port, () => {
