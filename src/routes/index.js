@@ -1,7 +1,7 @@
 import { albumRoutes } from './album-routes.js';
 import { genreRoutes } from './genre-routes.js';
-
 import { sendError } from '../utils/http.js';
+import { handleError } from '../utils/handle-error.js';
 
 const routes = [...albumRoutes, ...genreRoutes];
 
@@ -29,17 +29,21 @@ function matchPath(pattern, path) {
 export async function router(request, response) {
     const url = new URL(request.url, `http://${request.headers.host}`);
 
-    for (const route of routes) {
-        if (route.method !== request.method) {
-            continue;
+    try {
+        for (const route of routes) {
+            if (route.method !== request.method) {
+                continue;
+            }
+
+            const params = matchPath(route.path, url.pathname);
+
+            if (params) {
+                return await route.handler({ request, response, params, query: url.searchParams });
+            }
         }
 
-        const params = matchPath(route.path, url.pathname);
-
-        if (params) {
-            return route.handler({ request, response, params, query: url.searchParams });
-        }
+        return sendError(response, 404, 'Route not found');
+    } catch (error) {
+        return handleError(response, error);
     }
-
-    return sendError(response, 404, 'Route not found');
 }
