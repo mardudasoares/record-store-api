@@ -1,9 +1,5 @@
 import { listAlbums } from './data.js';
-
-function sendJson(response, status, data) {
-    response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
-    response.end(JSON.stringify(data));
-}
+import { sendJson, sendError } from './utils/http.js';
 
 export async function route(request, response) {
     const url = new URL(request.url, `http://${request.headers.host}`);
@@ -18,5 +14,5 @@ export async function route(request, response) {
         return;
     }
 
-    sendJson(response, 404, { error: 'Route not found' });
+    sendError(response, 404, 'Route not found');
 }
