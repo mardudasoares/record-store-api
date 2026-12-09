@@ -23,3 +23,8 @@ export async function update(id, { name }) {
     const [result] = await pool.query('UPDATE genres SET name = ? WHERE id = ?', [name, id]);
     return result.affectedRows > 0;
 }
+
+export async function remove(id) {
+    const [result] = await pool.query('DELETE FROM genres WHERE id = ?', [id]);
+    return result.affectedRows > 0;
+}

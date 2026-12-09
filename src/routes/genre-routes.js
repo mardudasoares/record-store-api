@@ -5,4 +5,5 @@ export const genreRoutes = [
     { method: 'GET', path: '/genres/:id', handler: genreController.show },
     { method: 'POST', path: '/genres', handler: genreController.create },
     { method: 'PUT', path: '/genres/:id', handler: genreController.update },
+    { method: 'DELETE', path: '/genres/:id', handler: genreController.remove },
 ];

@@ -27,3 +27,8 @@ export async function readJsonBody(request) {
         return null;
     }
 }
+
+export function sendNoContent(response) {
+    response.writeHead(204);
+    response.end();
+}
