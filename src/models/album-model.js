@@ -34,3 +34,17 @@ export async function findAll(filters) {
     const [rows] = await pool.query(sql, params);
     return rows.map(toAlbum);
 }
+
+export async function findById(id) {
+    const [rows] = await pool.query(
+        `SELECT
+            a.id, a.title, a.artist, a.release_year, a.price, a.stock,
+            g.id AS genre_id, g.name AS genre_name
+        FROM albums a
+        INNER JOIN genres g ON g.id = a.genre_id
+        WHERE a.id = ?`,
+        [id]
+    );
+
+    return rows[0] ? toAlbum(rows[0]) : undefined;
+}
