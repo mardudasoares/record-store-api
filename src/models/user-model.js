@@ -25,3 +25,16 @@ export async function create({ name, email, passwordHash }) {
     );
     return findById(result.insertId);
 }
+
+export async function findCredentialsByEmail(email) {
+    const [rows] = await pool.query(
+        'SELECT id, name, email, role, created_at, password_hash FROM users WHERE email = ?',
+        [email]
+    );
+
+    if (!rows[0]) {
+        return undefined;
+    }
+
+    return { user: toUser(rows[0]), passwordHash: rows[0].password_hash };
+}

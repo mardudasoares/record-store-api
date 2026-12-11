@@ -1,6 +1,8 @@
 import * as userModel from '../models/user-model.js';
-import { validateRegistration } from '../validators/user-validator.js';
-import { hashPassword } from '../utils/password.js';
+import * as sessionModel from '../models/session-model.js';
+import { validateRegistration, validateLogin } from '../validators/user-validator.js';
+import { hashPassword, checkPassword } from '../utils/password.js';
+import { createToken, hashToken } from '../utils/token.js';
 import { sendJson, sendError, readJsonBody } from '../utils/http.js';
 
 export async function register({ request, response }) {
@@ -34,4 +36,34 @@ export async function register({ request, response }) {
 
         throw error;
     }
+}
+
+const SESSION_DAYS = 7;
+
+export async function login({ request, response }) {
+    const data = await readJsonBody(request);
+
+    if (data === null) {
+        return sendError(response, 400, 'Invalid JSON body');
+    }
+
+    const { error, value } = validateLogin(data);
+
+    if (error) {
+        return sendError(response, 400, error);
+    }
+
+    const credentials = await userModel.findCredentialsByEmail(value.email);
+    const passwordMatches =
+        credentials && (await checkPassword(value.password, credentials.passwordHash));
+
+
+    if (!passwordMatches) {
+        return sendError(response, 401, 'Invalid email or password');
+    }
+
+    const token = createToken();
+    await sessionModel.create(credentials.user.id, hashToken(token), SESSION_DAYS);
+
+    return sendJson(response, 200, { token, user: credentials.user });
 }

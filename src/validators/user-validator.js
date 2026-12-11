@@ -33,3 +33,21 @@ export function validateRegistration(data) {
 
     return { value: { name, email, password: data.password } };
 }
+
+export function validateLogin(data) {
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+        return { error: 'Body must be a JSON object' };
+    }
+
+    const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
+
+    if (!email) {
+        return { error: 'Field email is required' };
+    }
+
+    if (typeof data.password !== 'string' || !data.password) {
+        return { error: 'Field password is required' };
+    }
+
+    return { value: { email, password: data.password } };
+}
