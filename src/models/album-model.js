@@ -48,3 +48,12 @@ export async function findById(id) {
 
     return rows[0] ? toAlbum(rows[0]) : undefined;
 }
+
+export async function create({ title, artist, releaseYear, price, stock, genreId }) {
+    const [result] = await pool.query(
+        'INSERT INTO albums (title, artist, release_year, price, stock, genre_id) VALUES (?, ?, ?, ?, ?, ?)',
+        [title, artist, releaseYear, price, stock, genreId]
+    );
+
+    return findById(result.insertId);
+}

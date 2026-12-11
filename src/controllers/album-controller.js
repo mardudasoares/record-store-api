@@ -1,5 +1,6 @@
 import * as albumModel from '../models/album-model.js';
-import { sendJson, sendError } from '../utils/http.js';
+import { sendJson, sendError, readJsonBody } from '../utils/http.js';
+import { validateAlbum } from '../validators/album-validator.js';
 
 export async function list({ response, query }) {
     const albums = await albumModel.findAll({
@@ -28,4 +29,23 @@ export async function show({ response, params }) {
     }
 
     return sendJson(response, 200, album);
+}
+
+export async function create({ request, response }) {
+    const data = await readJsonBody(request);
+
+    if (data === null) {
+        return sendError(response, 400, 'Invalid JSON body');
+    }
+
+    const { error, value } = validateAlbum(data);
+
+    if (error) {
+        return sendError(response, 400, error);
+    }
+
+    const album = await albumModel.create(value);
+
+    response.setHeader('Location', `/albums/${album.id}`);
+    return sendJson(response, 201, album);
 }
