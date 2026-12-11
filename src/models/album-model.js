@@ -57,3 +57,19 @@ export async function create({ title, artist, releaseYear, price, stock, genreId
 
     return findById(result.insertId);
 }
+
+export async function update(id, { title, artist, releaseYear, price, stock, genreId }) {
+    const [result] = await pool.query(
+        `UPDATE albums
+         SET title = ?, artist = ?, release_year = ?, price = ?, stock = ?, genre_id = ?
+         WHERE id = ?`,
+        [title, artist, releaseYear, price, stock, genreId, id]
+    );
+
+    return result.affectedRows > 0;
+}
+
+export async function remove(id) {
+    const [result] = await pool.query('DELETE FROM albums WHERE id = ?', [id]);
+    return result.affectedRows > 0;
+}
