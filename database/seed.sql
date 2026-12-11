@@ -21,3 +21,6 @@ INSERT INTO albums (id, title, artist, release_year, price, stock, genre_id) VAL
     (12, 'Coisas Naturais', 'Marina Sena', 2023, 105.00, 10, 4);
   
   SELECT * FROM albums;
+
+  INSERT INTO users (name, email, password_hash, role) VALUES
+    ('Admin', 'admin@recordstore.com', '$2b$10$7/XpjDxdf/rIJV9Olola3eamCBTFPgApxssBR2EcUe22Xu5SGxCei', 'admin');
