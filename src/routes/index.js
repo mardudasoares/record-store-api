@@ -2,8 +2,9 @@ import { albumRoutes } from './album-routes.js';
 import { genreRoutes } from './genre-routes.js';
 import { sendError } from '../utils/http.js';
 import { handleError } from '../utils/handle-error.js';
+import { authRoutes } from './auth-routes.js';
 
-const routes = [...albumRoutes, ...genreRoutes];
+const routes = [...albumRoutes, ...genreRoutes, ...authRoutes];
 
 function matchPath(pattern, path) {
     const patternParts = pattern.split('/').filter(Boolean);
