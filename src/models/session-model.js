@@ -6,3 +6,6 @@ export async function create(userId, tokenHash, days) {
         [userId, tokenHash, days]
     );
 }
+export async function remove(tokenHash) {
+    await pool.query('DELETE FROM sessions WHERE token_hash = ?', [tokenHash]);
+}

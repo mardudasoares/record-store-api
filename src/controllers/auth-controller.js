@@ -2,8 +2,8 @@ import * as userModel from '../models/user-model.js';
 import * as sessionModel from '../models/session-model.js';
 import { validateRegistration, validateLogin } from '../validators/user-validator.js';
 import { hashPassword, checkPassword } from '../utils/password.js';
-import { createToken, hashToken } from '../utils/token.js';
-import { sendJson, sendError, readJsonBody } from '../utils/http.js';
+import { createToken, hashToken, readBearerToken } from '../utils/token.js';
+import { sendJson, sendError, sendNoContent, readJsonBody } from '../utils/http.js';
 
 export async function register({ request, response }) {
     const data = await readJsonBody(request);
@@ -66,4 +66,16 @@ export async function login({ request, response }) {
     await sessionModel.create(credentials.user.id, hashToken(token), SESSION_DAYS);
 
     return sendJson(response, 200, { token, user: credentials.user });
+}
+
+export async function me({ response, user }) {
+    return sendJson(response, 200, user);
+}
+
+export async function logout({ request, response }) {
+    const token = readBearerToken(request);
+
+    await sessionModel.remove(hashToken(token));
+
+    return sendNoContent(response);
 }

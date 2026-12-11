@@ -3,6 +3,8 @@ import { genreRoutes } from './genre-routes.js';
 import { sendError } from '../utils/http.js';
 import { handleError } from '../utils/handle-error.js';
 import { authRoutes } from './auth-routes.js';
+import { readBearerToken, hashToken } from '../utils/token.js';
+import * as userModel from '../models/user-model.js';
 
 const routes = [...albumRoutes, ...genreRoutes, ...authRoutes];
 
@@ -45,7 +47,22 @@ export async function router(request, response) {
                 continue;
             }
 
-            return await route.handler({ request, response, params, query: url.searchParams });
+            let user = null;
+
+            if (route.access) {
+                const token = readBearerToken(request);
+                user = token ? await userModel.findByTokenHash(hashToken(token)) : null;
+
+                if (!user) {
+                    return sendError(response, 401, 'Authentication required');
+                }
+
+                if (route.access === 'admin' && user.role !== 'admin') {
+                    return sendError(response, 403, 'Only admins can do this');
+                }
+            }
+
+            return await route.handler({ request, response, params, query: url.searchParams, user });
         }
 
         if (allowedMethods.length > 0) {
